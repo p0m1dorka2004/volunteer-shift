@@ -82,10 +82,9 @@ docker compose exec dev make proto
 
 ```powershell
 docker compose exec dev make test
-docker compose exec dev make test-integration
 ```
 
-`make test-integration` использует запущенные контейнеры PostgreSQL-шардов и Redis.
+Тесты используют запущенные контейнеры PostgreSQL-шардов и Redis.
 
 ## Структура репозитория
 
