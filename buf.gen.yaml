@@ -1,0 +1,24 @@
+version: v2
+
+plugins:
+  - local: protoc-gen-go
+    out: gen/go
+    opt:
+      - paths=source_relative
+
+  - local: protoc-gen-go-grpc
+    out: gen/go
+    opt:
+      - paths=source_relative
+
+  - local: protoc-gen-grpc-gateway
+    out: gen/go
+    opt:
+      - paths=source_relative
+
+  - local: protoc-gen-openapiv2
+    out: gen/openapi
+    strategy: all
+    opt:
+      - allow_merge=true
+      - merge_file_name=volunteer-shift

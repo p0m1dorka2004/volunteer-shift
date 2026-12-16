@@ -16,4 +16,4 @@ tidy:
 
 proto:
 	buf lint
-	buf generate
+	buf generate --path proto/event --path proto/volunteer --path proto/notification

@@ -40,14 +40,27 @@ docker compose down
 
 Откройте папку проекта и выполните команду **Dev Containers: Reopen in Container**. Конфигурация находится в `.devcontainer/devcontainer.json`.
 
+## Генерация proto-кода
+
+```powershell
+docker compose exec dev make proto
+```
+
+Команда проверяет контракты через `buf lint` и генерирует Go-, gRPC-, gateway- и OpenAPI-код в каталог `gen/`.
+
 ## Структура репозитория
 
 ```text
 .
 ├── .devcontainer/   # Dockerfile и настройки dev-контейнера
+├── gen/             # сгенерированный Go/gRPC/OpenAPI код
+├── proto/           # proto-контракты сервисов
+├── buf.yaml         # конфигурация Buf
+├── buf.gen.yaml     # шаблон генерации
 ├── compose.yaml     # основной compose-файл
+├── go.mod           # Go-модуль
 ├── Makefile         # команды внутри контейнера
 └── README.md
 ```
 
-Сервисы, proto-контракты и инфраструктура будут добавляться в следующих этапах.
+Сервисы и инфраструктура будут добавляться в следующих этапах.

@@ -1,0 +1,88 @@
+syntax = "proto3";
+
+package volunteer.v1;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/p0m1dorka2004/volunteer-shift/gen/go/volunteer/v1;volunteerv1";
+
+service VolunteerService {
+  rpc CreateVolunteer(CreateVolunteerRequest) returns (CreateVolunteerResponse) {
+    option (google.api.http) = {
+      post: "/v1/volunteers"
+      body: "*"
+    };
+  }
+
+  rpc GetVolunteer(GetVolunteerRequest) returns (GetVolunteerResponse) {
+    option (google.api.http) = {
+      get: "/v1/volunteers/{volunteer_id}"
+    };
+  }
+
+  rpc ValidateVolunteerForShift(ValidateVolunteerForShiftRequest) returns (ValidateVolunteerForShiftResponse);
+
+  rpc GetLeaderboard(GetLeaderboardRequest) returns (GetLeaderboardResponse) {
+    option (google.api.http) = {
+      get: "/v1/leaderboard"
+    };
+  }
+}
+
+message Volunteer {
+  string id = 1;
+  string full_name = 2;
+  string email = 3;
+  string city_id = 4;
+  repeated string skills = 5;
+  bool active = 6;
+  int32 total_hours = 7;
+  google.protobuf.Timestamp created_at = 8;
+}
+
+message CreateVolunteerRequest {
+  string full_name = 1;
+  string email = 2;
+  string city_id = 3;
+  repeated string skills = 4;
+}
+
+message CreateVolunteerResponse {
+  Volunteer volunteer = 1;
+}
+
+message GetVolunteerRequest {
+  string volunteer_id = 1;
+}
+
+message GetVolunteerResponse {
+  Volunteer volunteer = 1;
+}
+
+message ValidateVolunteerForShiftRequest {
+  string volunteer_id = 1;
+  string city_id = 2;
+  repeated string required_skills = 3;
+}
+
+message ValidateVolunteerForShiftResponse {
+  bool eligible = 1;
+  string reason = 2;
+}
+
+message GetLeaderboardRequest {
+  string city_id = 1;
+  int32 limit = 2;
+}
+
+message GetLeaderboardResponse {
+  repeated LeaderboardEntry entries = 1;
+}
+
+message LeaderboardEntry {
+  string volunteer_id = 1;
+  string full_name = 2;
+  int32 total_hours = 3;
+  int32 rank = 4;
+}
