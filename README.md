@@ -66,9 +66,20 @@ docker compose exec dev grpcurl -plaintext volunteer-service:50051 list
 Invoke-RestMethod -Uri http://localhost:8081/v1/volunteers -Method Post -ContentType "application/json" -Body '{"fullName":"Ivan Petrov","email":"ivan@example.com","cityId":"moscow","skills":["lifting"]}'
 ```
 
+### event-service
+
+Отвечает за мероприятия, смены, заявки и подтверждение явки. При записи на смену синхронно проверяет волонтёра через gRPC `volunteer-service`.
+
+- gRPC: `localhost:50052`
+- REST: `localhost:8082`
+- healthcheck: `http://localhost:8082/healthz`
+- PostgreSQL: `event-db`
+- Redis: кэш карточек мероприятий
+- Kafka: публикует события в `volunteer.application.events` и `volunteer.attendance.events`
+
 ### Инфраструктура
 
-В `compose.yaml` также поднимаются Kafka в KRaft-режиме, Kafka UI (`http://localhost:8085`), Redis и PostgreSQL-шарды. Kafka пока не используется сервисами и подготовлена для следующего этапа.
+В `compose.yaml` поднимаются Kafka в KRaft-режиме, Kafka UI (`http://localhost:8085`), Redis, PostgreSQL-шарды волонтёров и база мероприятий. `kafka-init` создаёт топики `volunteer.application.events`, `volunteer.attendance.events` и `volunteer.hours.events`.
 
 ## Генерация proto-кода
 
@@ -94,6 +105,7 @@ docker compose exec dev make test
 ├── gen/                    # сгенерированный Go/gRPC/OpenAPI код
 ├── proto/                  # proto-контракты сервисов
 ├── services/
+│   ├── event-service/      # мероприятия, смены, заявки
 │   └── volunteer-service/  # профили волонтёров, допуск, рейтинг
 ├── buf.yaml                # конфигурация Buf
 ├── buf.gen.yaml            # шаблон генерации
@@ -103,4 +115,4 @@ docker compose exec dev make test
 └── README.md
 ```
 
-Следующие этапы — `event-service`, `notification-service`, API Gateway и Kafka-события.
+Следующие этапы — чтение Kafka-событий в `volunteer-service`, `notification-service` и API Gateway.

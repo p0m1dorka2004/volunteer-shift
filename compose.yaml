@@ -80,6 +80,19 @@ services:
       retries: 12
       start_period: 20s
 
+  kafka-init:
+    image: apache/kafka:4.0.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-lc"]
+    command:
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic volunteer.application.events --partitions 1 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic volunteer.attendance.events --partitions 1 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic volunteer.hours.events --partitions 1 --replication-factor 1
+    restart: "no"
+
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     environment:
@@ -116,10 +129,56 @@ services:
       timeout: 3s
       retries: 10
 
+  event-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: event
+      POSTGRES_PASSWORD: event
+      POSTGRES_DB: event
+    volumes:
+      - event-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U event -d event"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  event-service:
+    build:
+      context: .
+      dockerfile: services/event-service/Dockerfile
+    environment:
+      EVENT_DB_DSN: "postgres://event:event@event-db:5432/event?sslmode=disable"
+      REDIS_ADDR: redis:6379
+      VOLUNTEER_GRPC_ADDR: volunteer-service:50051
+      KAFKA_ADDR: kafka:9092
+      GRPC_PORT: "50052"
+      HTTP_PORT: "8082"
+    ports:
+      - "8082:8082"
+      - "50052:50052"
+    depends_on:
+      event-db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      volunteer-service:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8082/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   go-mod-cache:
   go-build-cache:
   volunteer-db-0-data:
   volunteer-db-1-data:
+  event-db-data:
   redis-data:
   kafka-data:
