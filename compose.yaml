@@ -1,0 +1,23 @@
+name: volunteer-shift
+
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: .devcontainer/Dockerfile
+    image: volunteer-shift-dev:local
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+    environment:
+      CGO_ENABLED: "1"
+      GOPATH: /go
+    command: sleep infinity
+    init: true
+    tty: true
+
+volumes:
+  go-mod-cache:
+  go-build-cache:

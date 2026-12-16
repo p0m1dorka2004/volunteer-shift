@@ -1,0 +1,9 @@
+.git
+.gigatool
+.idea
+coverage.out
+coverage.html
+bin
+dist
+.env
+.env.*
