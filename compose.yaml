@@ -91,6 +91,31 @@ services:
       kafka:
         condition: service_healthy
 
+  volunteer-service:
+    build:
+      context: .
+      dockerfile: services/volunteer-service/Dockerfile
+    environment:
+      DB_SHARDS: "postgres://volunteer:volunteer@volunteer-db-0:5432/volunteer?sslmode=disable,postgres://volunteer:volunteer@volunteer-db-1:5432/volunteer?sslmode=disable"
+      REDIS_ADDR: redis:6379
+      GRPC_PORT: "50051"
+      HTTP_PORT: "8081"
+    ports:
+      - "8081:8081"
+      - "50051:50051"
+    depends_on:
+      volunteer-db-0:
+        condition: service_healthy
+      volunteer-db-1:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8081/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   go-mod-cache:
   go-build-cache:
